@@ -1,5 +1,11 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate
+} from 'react-router-dom';
+
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Header from './components/Header';
@@ -17,13 +23,26 @@ function App() {
   return (
     <Router>
       <AuthProvider>
+
         <Header />
+
         <main className="min-h-screen bg-slate-50">
           <div className="max-w-7xl mx-auto px-4 py-8">
-            <Routes>
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
 
+            <Routes>
+
+              {/* Public Routes */}
+              <Route
+                path="/login"
+                element={<Login />}
+              />
+
+              <Route
+                path="/signup"
+                element={<Signup />}
+              />
+
+              {/* Admin Routes */}
               <Route
                 path="/admin/dashboard"
                 element={
@@ -32,6 +51,7 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+
               <Route
                 path="/admin/users"
                 element={
@@ -40,6 +60,7 @@ function App() {
                   </ProtectedRoute>
                 }
               />
+
               <Route
                 path="/admin/stores"
                 element={
@@ -49,6 +70,7 @@ function App() {
                 }
               />
 
+              {/* Normal User */}
               <Route
                 path="/stores"
                 element={
@@ -58,6 +80,7 @@ function App() {
                 }
               />
 
+              {/* Store Owner */}
               <Route
                 path="/owner/dashboard"
                 element={
@@ -67,6 +90,7 @@ function App() {
                 }
               />
 
+              {/* Common Protected Route */}
               <Route
                 path="/change-password"
                 element={
@@ -76,11 +100,23 @@ function App() {
                 }
               />
 
-              <Route path="/" element={<Navigate to="/login" />} />
-              <Route path="*" element={<Navigate to="/login" />} />
+              {/* Root */}
+              <Route
+                path="/"
+                element={<Navigate to="/login" replace />}
+              />
+
+              {/* Unknown Routes */}
+              <Route
+                path="*"
+                element={<Navigate to="/login" replace />}
+              />
+
             </Routes>
+
           </div>
         </main>
+
       </AuthProvider>
     </Router>
   );

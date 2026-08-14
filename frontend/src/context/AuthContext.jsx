@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect } from 'react';
+import React, { createContext, useEffect, useState } from 'react';
 
 export const AuthContext = createContext();
 
@@ -13,9 +13,18 @@ export const AuthProvider = ({ children }) => {
 
     if (storedUser && storedToken) {
       try {
-        setUser(JSON.parse(storedUser));
-        setToken(storedToken);
+        const parsedUser = JSON.parse(storedUser);
+
+        if (parsedUser && parsedUser.role) {
+          setUser(parsedUser);
+          setToken(storedToken);
+        } else {
+          localStorage.removeItem('user');
+          localStorage.removeItem('token');
+        }
       } catch (error) {
+        console.error('Invalid stored authentication data');
+
         localStorage.removeItem('user');
         localStorage.removeItem('token');
       }
@@ -25,21 +34,31 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = (userData, tokenData) => {
-    setUser(userData);
-    setToken(tokenData);
     localStorage.setItem('user', JSON.stringify(userData));
     localStorage.setItem('token', tokenData);
+
+    setUser(userData);
+    setToken(tokenData);
   };
 
   const logout = () => {
-    setUser(null);
-    setToken(null);
     localStorage.removeItem('user');
     localStorage.removeItem('token');
+
+    setUser(null);
+    setToken(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, loading }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        login,
+        logout,
+        loading
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
